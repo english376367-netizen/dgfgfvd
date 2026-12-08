@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Grammar Practice</title>
+<style>
+:root{--blue:#2457d6;--pale:#eef4ff;--green:#16834a;--red:#c62828;--ink:#172033}
+*{box-sizing:border-box} body{margin:0;background:#f3f6fc;color:var(--ink);font-family:Arial,sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:18px}
+header{background:linear-gradient(120deg,#2149c5,#5384f4);color:white;padding:22px;border-radius:18px;margin-bottom:16px}
+h1{margin:0 0 8px;font-size:25px} .sub{opacity:.95}
+.panel{background:white;border-radius:16px;padding:20px;box-shadow:0 5px 20px #20305012;margin-bottom:16px}
+.hidden{display:none!important}
+input[type=password]{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:10px;font-size:18px;margin:10px 0}
+button{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+.err{color:var(--red);min-height:22px}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.pill{background:#edf2ff;color:#2449b8;padding:7px 11px;border-radius:30px;font-weight:700;font-size:13px}
+.progress{height:9px;background:#e8edf6;border-radius:20px;overflow:hidden;margin:12px 0 18px}
+.bar{height:100%;width:0;background:#20a46b;transition:width .2s}
+.nav{display:grid;grid-template-columns:repeat(10,minmax(28px,1fr));gap:6px;margin:12px 0 20px}
+.nav button{padding:8px 2px;background:#e9eef8;color:#26334d;font-size:13px}
+.nav button.current{outline:3px solid #7397ff;background:#dce7ff}
+.nav button.done{background:#d7f4e3;color:#12643b}
+.nav button.wrong{background:#ffe0e0;color:#9d1e1e}
+.section{font-size:13px;color:#5b6b86;font-weight:700;margin-bottom:12px}
+.question-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 22px}
+.question{font-size:23px;line-height:1.5;font-weight:700;margin:0;flex:1;min-width:0}
+.next-near{flex:0 0 auto;white-space:nowrap;padding:10px 14px;box-shadow:0 3px 10px #2457d626}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choice{background:#f6f8fd;color:#172033;border:2px solid #dce4f2;text-align:left;padding:15px;font-size:18px;min-height:54px}
+.choice:hover:not(:disabled){border-color:#7899ed;background:#eff4ff}
+.choice.correct{background:#e0f6e9;border-color:#25a35a;color:#12643b}
+.choice.incorrect{background:#ffebeb;border-color:#d84a4a;color:#a51e1e}
+.feedback{margin-top:18px;border-radius:12px;padding:15px;line-height:1.55}
+.feedback.good{background:#e9f8ef;border-left:5px solid #1a9b55}
+.feedback.bad{background:#fff0f0;border-left:5px solid #d33}
+.feedback h3{margin:0 0 7px;font-size:18px}
+.feedback p{margin:6px 0}
+.actions{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+.actions button{min-width:110px}
+.secondary{background:#64748b}
+.summary{text-align:center}
+.score{font-size:34px;font-weight:800;color:#2457d6}
+.small{font-size:13px;color:#64748b}
+@media(max-width:600px){.wrap{padding:10px}header{padding:18px}h1{font-size:21px}.panel{padding:15px}.question{font-size:20px}.question-row{align-items:flex-start}.next-near{padding:9px 11px;font-size:13px}.choices{grid-template-columns:1fr}.nav{grid-template-columns:repeat(8,minmax(25px,1fr));gap:5px}.nav button{font-size:12px;padding:8px 0}.actions button{min-width:0;flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1>English Grammar Practice</h1><div class="sub">Some / Any · A / An · How much / How many</div></header>
+<section id="login" class="panel">
+<h2>Enter the password to start</h2>
+<p>Nhập mật khẩu để mở bài tập.</p>
+<input id="password" type="password" inputmode="numeric" placeholder="Password">
+<button id="enter">Start practice</button>
+<div id="loginError" class="err"></div>
+</section>
+<main id="app" class="hidden">
+<section class="panel">
+<div class="topline"><span class="pill" id="counter">Question 1 / 64</span><span class="pill" id="score">Score: 0 / 64</span><span class="pill" id="progressText">Completed: 0 / 64</span></div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div><b>Choose a question number:</b></div>
+<div class="nav" id="nav"></div>
+<div class="section" id="section"></div>
+<div class="question-row">
+  <div class="question" id="prompt"></div>
+  <button class="next-near" id="nextNear" aria-label="Next question" title="Next question">Next →</button>
+</div>
+<div class="choices" id="choices"></div>
+<div id="feedback" class="feedback hidden" aria-live="polite"></div>
+<div class="actions">
+<button class="secondary" id="prev">Previous</button>
+<button id="next">Next</button>
+</div>
+</section>
+<section class="panel summary hidden" id="summary">
+<h2>Practice completed!</h2><div class="score" id="finalScore"></div>
+<p id="finalText"></p>
+<button id="review">Review unanswered / incorrect questions</button>
+</section>
+</main>
+</div>
+<script>
+const questions = [{"section": "Exercise 8 · Circle the correct option", "prompt": "Would you like (some / any) fruits?", "options": ["some", "any"], "answer": "some", "explanation": "Dùng “some” trong lời mời hoặc lời đề nghị khi mong đợi câu trả lời đồng ý. “Would you like...?” thường đi với some.", "translation": "Bạn có muốn ăn một ít trái cây không?"}, {"section": "Exercise 8 · Circle the correct option", "prompt": "My mother brought a (lots / lot) of food yesterday.", "options": ["lots", "lot"], "answer": "lot", "explanation": "Cấu trúc đúng là “a lot of + danh từ”. Không dùng “a lots of”.", "translation": "Hôm qua mẹ tôi đã mang rất nhiều thức ăn đến."}, {"section": "Exercise 8 · Circle the correct option", "prompt": "You need 300 (gram / grams) of flour to make this cake.", "options": ["gram", "grams"], "answer": "grams", "explanation": "Sau số lượng 300, đơn vị đo lường thường ở dạng số nhiều: “300 grams”.", "translation": "Bạn cần 300 gam bột mì để làm chiếc bánh này."}, {"section": "Exercise 8 · Circle the correct option", "prompt": "Pour 2 (litres / kilos) of water in the pot and boil.", "options": ["litres", "kilos"], "answer": "litres", "explanation": "Nước được đo bằng lít (litres), không phải ki-lô-gam (kilos) trong câu này.", "translation": "Đổ 2 lít nước vào nồi rồi đun sôi."}, {"section": "Exercise 8 · Circle the correct option", "prompt": "How (much / many) carrots are there left in the basket?", "options": ["much", "many"], "answer": "many", "explanation": "“Carrots” là danh từ đếm được số nhiều nên dùng “How many”.", "translation": "Còn lại bao nhiêu củ cà rốt trong giỏ?"}, {"section": "Exercise 8 · Circle the correct option", "prompt": "He gave lots (on / of) new clothes to poor children.", "options": ["on", "of"], "answer": "of", "explanation": "Cụm từ đúng là “lots of + danh từ”.", "translation": "Anh ấy đã tặng rất nhiều quần áo mới cho trẻ em nghèo."}, {"section": "Exercise 8 · Circle the correct option", "prompt": "I drink (lots / much) of water every day.", "options": ["lots", "much"], "answer": "lots", "explanation": "Cấu trúc tự nhiên và đúng ở đây là “lots of water”.", "translation": "Tôi uống rất nhiều nước mỗi ngày."}, {"section": "Exercise 8 · Circle the correct option", "prompt": "How much (money / moneys) do you have?", "options": ["money", "moneys"], "answer": "money", "explanation": "“Money” là danh từ không đếm được, không thêm -s trong cách dùng thông thường.", "translation": "Bạn có bao nhiêu tiền?"}, {"section": "Exercise 8 · Circle the correct option", "prompt": "She doesn’t have (any / a lot of) information about them.", "options": ["any", "a lot of"], "answer": "any", "explanation": "Trong câu phủ định, “any” thường được dùng với danh từ không đếm được “information”.", "translation": "Cô ấy không có chút thông tin nào về họ."}, {"section": "Exercise 8 · Circle the correct option", "prompt": "There are a lot of (person / people) in the park.", "options": ["person", "people"], "answer": "people", "explanation": "“People” là dạng số nhiều của “person”, đi với “are”.", "translation": "Có rất nhiều người trong công viên."}, {"section": "Exercise 10 · a / an / some / any", "prompt": "There isn’t ___ plum jam.", "options": ["a", "an", "some", "any"], "answer": "any", "explanation": "Trong câu phủ định, dùng “any” với danh từ không đếm được “plum jam”.", "translation": "Không có chút mứt mận nào."}, {"section": "Exercise 10 · a / an / some / any", "prompt": "She’d like ___ apple.", "options": ["a", "an", "some", "any"], "answer": "an", "explanation": "“Apple” bắt đầu bằng âm nguyên âm /æ/ nên dùng “an” trước danh từ số ít đếm được.", "translation": "Cô ấy muốn một quả táo."}, {"section": "Exercise 10 · a / an / some / any", "prompt": "There are ___ bananas.", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "“Bananas” là danh từ đếm được số nhiều; trong câu khẳng định, dùng “some”.", "translation": "Có một vài quả chuối."}, {"section": "Exercise 10 · a / an / some / any", "prompt": "Is there ___ pork?", "options": ["a", "an", "some", "any"], "answer": "any", "explanation": "Trong câu hỏi thông thường, dùng “any” với danh từ không đếm được “pork”.", "translation": "Có chút thịt lợn nào không?"}, {"section": "Exercise 10 · a / an / some / any", "prompt": "There aren’t ___ beef noodles.", "options": ["a", "an", "some", "any"], "answer": "any", "explanation": "Trong câu phủ định, dùng “any” với danh từ số nhiều “beef noodles”.", "translation": "Không có món mì bò nào."}, {"section": "Exercise 10 · a / an / some / any", "prompt": "There are ___ sandwiches for lunch.", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "Câu khẳng định với danh từ đếm được số nhiều “sandwiches” dùng “some”.", "translation": "Có một vài chiếc bánh mì kẹp cho bữa trưa."}, {"section": "Exercise 10 · a / an / some / any", "prompt": "Is there ___ water in fridge?", "options": ["a", "an", "some", "any"], "answer": "any", "explanation": "Câu hỏi với danh từ không đếm được “water” thường dùng “any”.", "translation": "Có chút nước nào trong tủ lạnh không?"}, {"section": "Exercise 10 · a / an / some / any", "prompt": "I have ___ bread for you.", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "“Bread” là danh từ không đếm được; trong câu khẳng định dùng “some”.", "translation": "Tôi có một ít bánh mì cho bạn."}, {"section": "Exercise 10 · a / an / some / any", "prompt": "He eats ___ banana after his dinner.", "options": ["a", "an", "some", "any"], "answer": "a", "explanation": "“Banana” là danh từ đếm được số ít và bắt đầu bằng phụ âm /b/, nên dùng “a”.", "translation": "Anh ấy ăn một quả chuối sau bữa tối."}, {"section": "Exercise 10 · a / an / some / any", "prompt": "Would you like ___ orange juice, please?", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "Trong lời mời hoặc đề nghị, thường dùng “some”, kể cả với danh từ không đếm được.", "translation": "Bạn có muốn uống một ít nước cam không?"}, {"section": "Exercise 10 · a / an / some / any", "prompt": "She wants to buy ___ apples for her mother.", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "“Apples” là danh từ đếm được số nhiều; câu khẳng định dùng “some”.", "translation": "Cô ấy muốn mua một vài quả táo cho mẹ."}, {"section": "Exercise 10 · a / an / some / any", "prompt": "Would you like ___ eggs for breakfast?", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "Đây là lời mời; dùng “some” để đề nghị một lượng trứng.", "translation": "Bạn có muốn ăn một vài quả trứng vào bữa sáng không?"}, {"section": "Exercise 10 · a / an / some / any", "prompt": "Can you bring me ___ water, please?", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "Đây là lời yêu cầu lịch sự; thường dùng “some” với danh từ không đếm được.", "translation": "Bạn có thể mang cho tôi một ít nước được không?"}, {"section": "Exercise 10 · a / an / some / any", "prompt": "I don’t want ___ sugar in the tea.", "options": ["a", "an", "some", "any"], "answer": "any", "explanation": "Trong câu phủ định “don’t want”, dùng “any” với danh từ không đếm được.", "translation": "Tôi không muốn có chút đường nào trong trà."}, {"section": "Exercise 10 · a / an / some / any", "prompt": "She has ___ bread for breakfast.", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "“Bread” là danh từ không đếm được; câu khẳng định dùng “some”.", "translation": "Cô ấy có một ít bánh mì cho bữa sáng."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There is ___ goldfish in the tank.", "options": ["a", "an", "some", "any"], "answer": "a", "explanation": "“Goldfish” ở đây là danh từ đếm được số ít và bắt đầu bằng phụ âm /ɡ/, nên dùng “a”.", "translation": "Có một con cá vàng trong bể."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There is ___ money in the pocket.", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "“Money” là danh từ không đếm được; câu khẳng định dùng “some”.", "translation": "Có một ít tiền trong túi."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There isn’t ___ milk left in the fridge.", "options": ["a", "an", "some", "any"], "answer": "any", "explanation": "Câu phủ định với danh từ không đếm được “milk” dùng “any”.", "translation": "Không còn chút sữa nào trong tủ lạnh."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There are ___ plums in the basket.", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "“Plums” là danh từ đếm được số nhiều; câu khẳng định dùng “some”.", "translation": "Có một vài quả mận trong giỏ."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There aren’t ___ pears in the tree.", "options": ["a", "an", "some", "any"], "answer": "any", "explanation": "Câu phủ định với danh từ đếm được số nhiều “pears” dùng “any”.", "translation": "Không có quả lê nào trên cây."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There aren’t ___ people in the room.", "options": ["a", "an", "some", "any"], "answer": "any", "explanation": "Câu phủ định với danh từ số nhiều “people” dùng “any”.", "translation": "Không có người nào trong phòng."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There is ___ room in the museum.", "options": ["a", "an", "some", "any"], "answer": "a", "explanation": "Trong câu này “room” mang nghĩa “một căn phòng”, là danh từ đếm được số ít, nên dùng “a”.", "translation": "Có một căn phòng trong bảo tàng."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There is ___ meat in the sandwich.", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "“Meat” là danh từ không đếm được; câu khẳng định dùng “some”.", "translation": "Có một ít thịt trong chiếc bánh mì kẹp."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There aren’t ___ buses at this time of the day.", "options": ["a", "an", "some", "any"], "answer": "any", "explanation": "Câu phủ định với danh từ đếm được số nhiều “buses” dùng “any”.", "translation": "Không có chuyến xe buýt nào vào thời điểm này trong ngày."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There are ___ pictures on the wall.", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "“Pictures” là danh từ đếm được số nhiều; câu khẳng định dùng “some”.", "translation": "Có một vài bức tranh trên tường."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There is ___ egg in the frying pan.", "options": ["a", "an", "some", "any"], "answer": "an", "explanation": "“Egg” bắt đầu bằng âm nguyên âm /e/, nên dùng “an”.", "translation": "Có một quả trứng trong chảo rán."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There is ___ snake in the forest.", "options": ["a", "an", "some", "any"], "answer": "a", "explanation": "“Snake” là danh từ đếm được số ít, bắt đầu bằng phụ âm /s/, nên dùng “a”.", "translation": "Có một con rắn trong rừng."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There are ___ cards in the box.", "options": ["a", "an", "some", "any"], "answer": "some", "explanation": "“Cards” là danh từ đếm được số nhiều; câu khẳng định dùng “some”.", "translation": "Có một vài chiếc thẻ trong hộp."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There is not ___ cheese in my house.", "options": ["a", "an", "some", "any"], "answer": "any", "explanation": "Câu phủ định với danh từ không đếm được “cheese” dùng “any”.", "translation": "Không có chút phô mai nào trong nhà tôi."}, {"section": "Exercise 11 · a / an / some / any", "prompt": "There is ___ potato in the garden.", "options": ["a", "an", "some", "any"], "answer": "a", "explanation": "“Potato” là danh từ đếm được số ít, bắt đầu bằng phụ âm /p/, nên dùng “a”.", "translation": "Có một củ khoai tây trong vườn."}, {"section": "How much / How many", "prompt": "How ___ eggs do you want?", "options": ["much", "many"], "answer": "many", "explanation": "“Eggs” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Bạn muốn bao nhiêu quả trứng?"}, {"section": "How much / How many", "prompt": "How ___ languages do you speak?", "options": ["much", "many"], "answer": "many", "explanation": "“Languages” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Bạn nói được bao nhiêu ngôn ngữ?"}, {"section": "How much / How many", "prompt": "How ___ people are there in the class?", "options": ["much", "many"], "answer": "many", "explanation": "“People” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Có bao nhiêu người trong lớp?"}, {"section": "How much / How many", "prompt": "How ___ days are there in a week?", "options": ["much", "many"], "answer": "many", "explanation": "“Days” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Có bao nhiêu ngày trong một tuần?"}, {"section": "How much / How many", "prompt": "How ___ milk do you drink every day?", "options": ["much", "many"], "answer": "much", "explanation": "“Milk” là danh từ không đếm được, nên dùng “How much”.", "translation": "Mỗi ngày bạn uống bao nhiêu sữa?"}, {"section": "How much / How many", "prompt": "How ___ kilos of rice do you want?", "options": ["much", "many"], "answer": "many", "explanation": "“Kilos” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Bạn muốn bao nhiêu ki-lô-gam gạo?"}, {"section": "How much / How many", "prompt": "How ___ soda does she want?", "options": ["much", "many"], "answer": "much", "explanation": "“Soda” được dùng như danh từ không đếm được, nên dùng “How much”.", "translation": "Cô ấy muốn bao nhiêu nước ngọt có ga?"}, {"section": "How much / How many", "prompt": "How ___ soup is there in the fridge?", "options": ["much", "many"], "answer": "much", "explanation": "“Soup” là danh từ không đếm được, nên dùng “How much”.", "translation": "Có bao nhiêu súp trong tủ lạnh?"}, {"section": "How much / How many", "prompt": "How ___ tomatoes do you want?", "options": ["much", "many"], "answer": "many", "explanation": "“Tomatoes” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Bạn muốn bao nhiêu quả cà chua?"}, {"section": "How much / How many", "prompt": "How ___ languages does your sister speak?", "options": ["much", "many"], "answer": "many", "explanation": "“Languages” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Em gái/chị gái bạn nói được bao nhiêu ngôn ngữ?"}, {"section": "How much / How many", "prompt": "How ___ boys are there in her class?", "options": ["much", "many"], "answer": "many", "explanation": "“Boys” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Có bao nhiêu bạn nam trong lớp của cô ấy?"}, {"section": "How much / How many", "prompt": "How ___ days are there in a month?", "options": ["much", "many"], "answer": "many", "explanation": "“Days” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Có bao nhiêu ngày trong một tháng?"}, {"section": "How much / How many", "prompt": "How ___ coffee do you drink every day?", "options": ["much", "many"], "answer": "much", "explanation": "“Coffee” là danh từ không đếm được khi nói về lượng cà phê, nên dùng “How much”.", "translation": "Mỗi ngày bạn uống bao nhiêu cà phê?"}, {"section": "How much / How many", "prompt": "How ___ lemonade did you drink yesterday? – Only one bottle.", "options": ["much", "many"], "answer": "much", "explanation": "“Lemonade” là danh từ không đếm được; lượng được đo bằng chai, nên dùng “How much”.", "translation": "Hôm qua bạn đã uống bao nhiêu nước chanh? – Chỉ một chai."}, {"section": "How much / How many", "prompt": "How ___ bread do you buy? – Ten loaves of bread.", "options": ["much", "many"], "answer": "much", "explanation": "“Bread” là danh từ không đếm được; “loaves” là đơn vị/định lượng để đếm ổ bánh, nên dùng “How much”.", "translation": "Bạn mua bao nhiêu bánh mì? – Mười ổ bánh mì."}, {"section": "How much / How many", "prompt": "How ___ water do you need a day? – Three litres.", "options": ["much", "many"], "answer": "much", "explanation": "“Water” là danh từ không đếm được, nên dùng “How much”.", "translation": "Bạn cần bao nhiêu nước mỗi ngày? – Ba lít."}, {"section": "How much / How many", "prompt": "How ___ sugar did you put in my coffee? – A small spoon.", "options": ["much", "many"], "answer": "much", "explanation": "“Sugar” là danh từ không đếm được, nên dùng “How much”.", "translation": "Bạn đã cho bao nhiêu đường vào cà phê của tôi? – Một thìa nhỏ."}, {"section": "How much / How many", "prompt": "How ___ bottle of orange juice do you have? – Two.", "options": ["much", "many"], "answer": "many", "explanation": "Theo đáp án trong hình, câu dùng “many”. “Bottle” là danh từ đếm được; tuy nhiên câu trong ảnh đang ở dạng số ít “bottle”, về ngữ pháp nên viết “How many bottles...?” để khớp với “Two”.", "translation": "Bạn có bao nhiêu chai nước cam? – Hai chai."}, {"section": "How much / How many", "prompt": "How ___ meat do we need for the barbecue? – We need a kilo of beef.", "options": ["much", "many"], "answer": "much", "explanation": "“Meat” là danh từ không đếm được, nên dùng “How much”.", "translation": "Chúng ta cần bao nhiêu thịt cho buổi tiệc nướng? – Chúng ta cần một ki-lô-gam thịt bò."}, {"section": "How much / How many", "prompt": "How ___ boxes of milk will you buy? – I don’t know.", "options": ["much", "many"], "answer": "many", "explanation": "“Boxes” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Bạn sẽ mua bao nhiêu hộp sữa? – Tôi không biết."}, {"section": "How much / How many", "prompt": "How ___ lemonade did you drink yesterday? – Only one bottle.", "options": ["much", "many"], "answer": "much", "explanation": "“Lemonade” là danh từ không đếm được, nên dùng “How much”.", "translation": "Hôm qua bạn đã uống bao nhiêu nước chanh? – Chỉ một chai."}, {"section": "How much / How many", "prompt": "How ___ kilos of rice do you need? – Three.", "options": ["much", "many"], "answer": "many", "explanation": "“Kilos” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Bạn cần bao nhiêu ki-lô-gam gạo? – Ba ki-lô-gam."}, {"section": "How much / How many", "prompt": "How ___ steaks have we eaten? – Eight steaks so far.", "options": ["much", "many"], "answer": "many", "explanation": "“Steaks” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Chúng ta đã ăn bao nhiêu miếng bít tết? – Đến giờ là tám miếng."}, {"section": "How much / How many", "prompt": "How ___ bananas are there in the fridge? – We don’t have any left.", "options": ["much", "many"], "answer": "many", "explanation": "“Bananas” là danh từ đếm được số nhiều, nên dùng “How many”.", "translation": "Có bao nhiêu quả chuối trong tủ lạnh? – Chúng ta không còn quả nào."}];
+let current=0;
+const answers=Array(questions.length).fill(null);
+const $=id=>document.getElementById(id);
+$("enter").addEventListener("click",()=>{
+ if($("password").value==="367"){$("login").classList.add("hidden");$("app").classList.remove("hidden");render();}
+ else $("loginError").textContent="Incorrect password. Please try again.";
+});
+$("password").addEventListener("keydown",e=>{if(e.key==="Enter")$("enter").click();});
+function render(){
+ const q=questions[current],done=answers.filter(x=>x!==null).length,score=answers.reduce((s,a,i)=>s+(a===questions[i].answer?1:0),0);
+ $("counter").textContent=`Question ${current+1} / ${questions.length}`;
+ $("score").textContent=`Score: ${score} / ${questions.length}`;
+ $("progressText").textContent=`Completed: ${done} / ${questions.length}`;
+ $("bar").style.width=(done/questions.length*100)+"%";
+ $("section").textContent=q.section;
+ $("prompt").textContent=q.prompt;
+ $("choices").innerHTML="";
+ q.options.forEach(opt=>{
+   const b=document.createElement("button"); b.className="choice";b.textContent=opt;
+   if(answers[current]!==null){b.disabled=true;if(opt===q.answer)b.classList.add("correct");else if(opt===answers[current])b.classList.add("incorrect");}
+   b.addEventListener("click",()=>select(opt));$("choices").appendChild(b);
+ });
+ const f=$("feedback");
+ if(answers[current]!==null){
+   const ok=answers[current]===q.answer;
+   f.className="feedback "+(ok?"good":"bad");
+   f.innerHTML=`<h3>${ok?"✓ Correct!":"✗ Incorrect!"} Correct answer: <b>${escapeHtml(q.answer)}</b></h3><p><b>Giải thích:</b> ${escapeHtml(q.explanation)}</p><p><b>Dịch nghĩa:</b> ${escapeHtml(q.translation)}</p><p class="small">Câu trả lời đã được khóa, bạn không thể chọn lại.</p>`;
+ }else{f.className="feedback hidden";f.innerHTML="";}
+ $("prev").disabled=current===0;
+ $("next").textContent=current===questions.length-1?"Finish":"Next";
+ buildNav();
+}
+function select(opt){if(answers[current]!==null)return;answers[current]=opt;render();}
+function buildNav(){
+ const nav=$("nav");nav.innerHTML="";
+ questions.forEach((q,i)=>{
+   const b=document.createElement("button");b.textContent=i+1;
+   if(i===current)b.classList.add("current");
+   if(answers[i]!==null)b.classList.add(answers[i]===q.answer?"done":"wrong");
+   b.title=answers[i]===null?"Not answered":(answers[i]===q.answer?"Correct":"Incorrect");
+   b.addEventListener("click",()=>{current=i;render();});nav.appendChild(b);
+ });
+}
+$("prev").onclick=()=>{if(current>0){current--;render();}};
+$("nextNear").onclick=()=>{
+ if(current<questions.length-1){current++;render();}
+ else { $("next").click(); }
+};
+$("next").onclick=()=>{
+ if(current<questions.length-1){current++;render();}
+ else{
+   const done=answers.filter(x=>x!==null).length;
+   const score=answers.reduce((s,a,i)=>s+(a===questions[i].answer?1:0),0);
+   $("summary").classList.remove("hidden");
+   $("finalScore").textContent=`${score} / ${questions.length}`;
+   $("finalText").textContent=`You answered ${done} of ${questions.length} questions. Correct: ${score}. Incorrect or unanswered: ${questions.length-score}.`;
+   $("summary").scrollIntoView({behavior:"smooth"});
+ }
+};
+$("review").onclick=()=>{
+ const idx=answers.findIndex((a,i)=>a===null||a!==questions[i].answer);
+ if(idx>=0){current=idx;render();$("summary").classList.add("hidden");}
+ else{$("finalText").textContent="Bạn đã hoàn thành và trả lời đúng tất cả các câu!";}
+};
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+</script>
+</body></html>
